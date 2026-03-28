@@ -1,0 +1,1124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Market Analysis</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#05070d; --bg2:#0a0d16; --bg3:#0f1320;
+  --glass:rgba(10,13,22,0.8);
+  --border:rgba(99,179,237,.13); --border2:rgba(99,179,237,.25);
+  --accent:#63b3ed; --accentg:#7c6ff7;
+  --green:#4ade80; --red:#f87171; --amber:#fbbf24;
+  --text:#e2e8f0; --muted:#4a5568; --muted2:#718096;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Outfit',sans-serif;min-height:100vh;overflow-x:hidden;}
+input,select,button{font-family:inherit;}
+
+/* ─── BG ─── */
+#bg-canvas{position:fixed;inset:0;z-index:0;pointer-events:none;}
+.bg-glow{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 50% at 10% 0%,rgba(99,179,237,.06) 0%,transparent 60%),
+    radial-gradient(ellipse 50% 40% at 90% 100%,rgba(124,111,247,.06) 0%,transparent 60%);
+}
+.rel{position:relative;z-index:1;}
+
+/* ─── ANIMATIONS ─── */
+@keyframes fadeUp  {from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes scaleIn {from{opacity:0;transform:scale(.93)}to{opacity:1;transform:scale(1)}}
+@keyframes spin    {to{transform:rotate(360deg)}}
+@keyframes pulse   {0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(74,222,128,.5)}50%{opacity:.7;box-shadow:0 0 0 7px rgba(74,222,128,0)}}
+@keyframes gshift  {0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+@keyframes orbF    {0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.05)}}
+@keyframes shimmer {0%,100%{opacity:.3}50%{opacity:.8}}
+@keyframes dotB    {0%,80%,100%{transform:scale(.5);opacity:.4}40%{transform:scale(1);opacity:1}}
+@keyframes toastIn {from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
+@keyframes bpulse  {0%,100%{border-color:rgba(99,179,237,.12)}50%{border-color:rgba(99,179,237,.35)}}
+@keyframes slideR  {from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:translateX(0)}}
+@keyframes shimmerSlide {0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+.au{animation:fadeUp .5s ease both;}
+.d1{animation-delay:.04s;}.d2{animation-delay:.08s;}.d3{animation-delay:.13s;}
+.d4{animation-delay:.17s;}.d5{animation-delay:.22s;}.d6{animation-delay:.26s;}
+
+/* ─── SHARED ─── */
+.glass{background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:16px;}
+
+.inp{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:12px 16px;color:var(--text);font-size:14px;font-weight:500;outline:none;transition:border-color .2s,box-shadow .2s,background .2s;}
+.inp:focus{border-color:var(--accent);background:rgba(99,179,237,.04);box-shadow:0 0 0 3px rgba(99,179,237,.1);}
+.inp::placeholder{color:var(--muted);}
+/* hide password reveal button (IE/Edge) */
+.inp[type=password]::-ms-reveal,.inp[type=password]::-ms-clear{display:none;}
+
+.field{display:flex;flex-direction:column;gap:7px;}
+.field label{font-size:11px;font-weight:700;color:var(--muted2);letter-spacing:1px;text-transform:uppercase;}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 22px;border-radius:10px;border:none;font-size:14px;font-weight:700;cursor:pointer;transition:all .22s cubic-bezier(.34,1.56,.64,1);letter-spacing:.3px;white-space:nowrap;}
+.btn:disabled{opacity:.38;cursor:not-allowed;transform:none!important;box-shadow:none!important;}
+.btn-p{background:linear-gradient(135deg,var(--accent),var(--accentg));background-size:200% 200%;color:#fff;animation:gshift 4s ease infinite;}
+.btn-p:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 32px rgba(99,179,237,.28);}
+.btn-o{background:transparent;border:1px solid var(--border2);color:var(--muted2);}
+.btn-o:hover:not(:disabled){border-color:var(--accent);color:var(--accent);transform:translateY(-1px);}
+.btn-g{background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--muted2);}
+.btn-g:hover:not(:disabled){background:rgba(255,255,255,.09);color:var(--text);}
+.btn-d{background:rgba(248,113,113,.08);border:1px solid rgba(248,113,113,.25);color:var(--red);}
+.btn-d:hover:not(:disabled){background:rgba(248,113,113,.15);transform:translateY(-1px);}
+
+.divider{display:flex;align-items:center;gap:14px;color:var(--muted);font-size:12px;font-weight:500;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--border),transparent);}
+
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:800;padding:4px 11px;border-radius:100px;letter-spacing:.8px;text-transform:uppercase;}
+.b-green{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.25);}
+.b-amber{background:rgba(251,191,36,.1);color:var(--amber);border:1px solid rgba(251,191,36,.25);}
+
+.spinner{width:20px;height:20px;border:2px solid rgba(99,179,237,.2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0;}
+
+/* ─── BOOT SCREEN ─── */
+#boot-screen{position:fixed;inset:0;z-index:9990;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .4s ease;}
+#boot-screen.fade-out{opacity:0;pointer-events:none;}
+.boot-inner{display:flex;flex-direction:column;align-items:center;gap:16px;}
+.boot-logo{font-size:42px;}
+.boot-text{font-size:14px;color:var(--muted2);}
+
+/* ─── TOAST ─── */
+.toast{position:fixed;bottom:28px;right:28px;z-index:9999;background:var(--bg3);border-radius:12px;padding:14px 20px;font-size:13px;font-weight:600;max-width:340px;box-shadow:0 20px 60px rgba(0,0,0,.6);display:none;pointer-events:none;}
+.toast.show{display:block;animation:toastIn .3s cubic-bezier(.34,1.56,.64,1);}
+.toast.success{border:1px solid rgba(74,222,128,.3);color:var(--green);}
+.toast.error{border:1px solid rgba(248,113,113,.3);color:var(--red);}
+.toast.info{border:1px solid rgba(99,179,237,.3);color:var(--accent);}
+
+/* ─── AUTH ─── */
+#auth-screen{position:relative;z-index:1;min-height:100vh;display:none;align-items:center;justify-content:center;padding:24px;}
+.orb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(60px);}
+.o1{width:420px;height:420px;background:rgba(99,179,237,.07);top:-120px;left:-120px;animation:orbF 7s ease-in-out infinite;}
+.o2{width:320px;height:320px;background:rgba(124,111,247,.07);bottom:-100px;right:-100px;animation:orbF 7s ease-in-out infinite;animation-delay:-3.5s;}
+.o3{width:220px;height:220px;background:rgba(74,222,128,.04);top:50%;left:50%;transform:translate(-50%,-50%);animation:orbF 7s ease-in-out infinite;animation-delay:-1.75s;}
+
+.auth-wrap{width:100%;max-width:440px;animation:fadeUp .6s ease;}
+.auth-card{background:rgba(10,13,22,.92);border:1px solid var(--border);border-radius:22px;padding:44px;backdrop-filter:blur(24px);box-shadow:0 40px 100px rgba(0,0,0,.5),0 0 0 1px rgba(99,179,237,.04);}
+
+.auth-logo{display:flex;align-items:center;gap:14px;margin-bottom:36px;}
+.auth-icon{position:relative;width:52px;height:52px;border-radius:15px;background:linear-gradient(135deg,var(--accent),var(--accentg));display:grid;place-items:center;font-size:24px;box-shadow:0 8px 24px rgba(99,179,237,.28);}
+.auth-icon::after{content:'';position:absolute;inset:-1px;border-radius:16px;background:linear-gradient(135deg,var(--accent),var(--accentg));z-index:-1;filter:blur(10px);opacity:.4;}
+.auth-logo h1{font-size:24px;font-weight:800;letter-spacing:-.5px;}
+.auth-logo h1 span{color:var(--accent);}
+.auth-logo p{font-size:12px;color:var(--muted2);margin-top:2px;}
+
+.auth-tabs{display:flex;gap:3px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px;padding:3px;margin-bottom:28px;}
+.auth-tab{flex:1;padding:9px;border-radius:8px;border:none;background:transparent;color:var(--muted2);font-size:13px;font-weight:700;cursor:pointer;transition:all .2s;}
+.auth-tab.active{background:rgba(99,179,237,.1);color:var(--accent);}
+
+.auth-form{display:flex;flex-direction:column;gap:18px;}
+.btn-google{width:100%;padding:13px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid var(--border);color:var(--text);font-weight:600;font-size:14px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:10px;}
+.btn-google:hover:not(:disabled){background:rgba(255,255,255,.09);border-color:rgba(99,179,237,.3);transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,0,0,.3);}
+.btn-google:disabled{opacity:.38;cursor:not-allowed;}
+.auth-footer{margin-top:20px;text-align:center;font-size:11px;color:var(--muted);line-height:1.8;}
+.auth-footer a{color:var(--accent);text-decoration:none;}
+
+/* password wrapper */
+.pw-wrap{position:relative;}
+.pw-wrap .inp{padding-right:44px;}
+.pw-toggle{position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:var(--muted2);font-size:16px;padding:4px;line-height:1;transition:color .2s;}
+.pw-toggle:hover{color:var(--accent);}
+
+/* ─── APP ─── */
+#app-screen{display:none;position:relative;z-index:1;}
+.app{max-width:1480px;margin:0 auto;padding:20px 24px;}
+
+header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;padding:13px 20px;background:rgba(10,13,22,.82);border:1px solid var(--border);border-radius:16px;backdrop-filter:blur(16px);flex-wrap:wrap;gap:12px;animation:fadeUp .4s ease;}
+.hlogo{display:flex;align-items:center;gap:11px;}
+.hlogo-icon{width:35px;height:35px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accentg));display:grid;place-items:center;font-size:16px;box-shadow:0 4px 14px rgba(99,179,237,.22);}
+.hlogo h1{font-size:18px;font-weight:800;letter-spacing:-.3px;}
+.hlogo h1 span{color:var(--accent);}
+.hright{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.user-chip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:100px;padding:5px 14px 5px 7px;}
+.user-av{width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accentg));display:grid;place-items:center;font-size:11px;font-weight:800;color:#000;flex-shrink:0;}
+.user-nm{font-size:13px;font-weight:600;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+
+/* Toolbar */
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap;animation:fadeUp .4s .06s ease both;}
+.sym-pill{display:flex;align-items:center;gap:10px;background:rgba(10,13,22,.82);border:1px solid var(--border);border-radius:100px;padding:8px 18px;animation:bpulse 3s ease infinite;}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--green);flex-shrink:0;animation:pulse 2s infinite;}
+.sym-label{font-size:10px;color:var(--muted2);letter-spacing:.8px;text-transform:uppercase;font-weight:600;}
+.sym-val{font-family:'Space Mono',monospace;font-size:14px;font-weight:700;color:var(--accent);}
+.sym-sep{width:1px;height:14px;background:var(--border);}
+.sym-hint{font-size:10px;color:var(--muted);}
+.model-sel{background:rgba(10,13,22,.82);border:1px solid var(--border);border-radius:10px;padding:9px 14px;color:var(--text);font-size:13px;font-weight:600;outline:none;cursor:pointer;transition:border-color .2s;}
+.model-sel:focus{border-color:var(--accent);}
+select option{background:#0a0d16;}
+
+/* Banner */
+.key-banner{display:flex;align-items:center;justify-content:space-between;gap:14px;background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.2);border-radius:12px;padding:14px 18px;margin-bottom:16px;font-size:13px;color:var(--amber);font-weight:500;animation:fadeUp .3s ease;}
+
+/* Main grid */
+.main-grid{display:grid;grid-template-columns:1fr 392px;gap:16px;animation:fadeUp .4s .12s ease both;}
+@media(max-width:1120px){.main-grid{grid-template-columns:1fr;}}
+
+/* Chart */
+.chart-card{background:rgba(10,13,22,.92);border:1px solid var(--border);border-radius:16px;overflow:hidden;height:590px;box-shadow:0 20px 60px rgba(0,0,0,.3);transition:border-color .3s;}
+.chart-card:hover{border-color:rgba(99,179,237,.22);}
+.chart-card .tradingview-widget-container{height:100%!important;width:100%!important;}
+.chart-card .tradingview-widget-container__widget{height:100%!important;width:100%!important;}
+.chart-card .tradingview-widget-copyright{display:none!important;}
+
+/* Right panel */
+.rpanel{display:flex;flex-direction:column;gap:14px;}
+.atypes{background:rgba(10,13,22,.88);border:1px solid var(--border);border-radius:16px;padding:18px;backdrop-filter:blur(12px);}
+.plabel{font-size:10px;font-weight:800;color:var(--muted2);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.plabel::before{content:'';width:20px;height:2px;background:linear-gradient(90deg,var(--accent),transparent);border-radius:1px;}
+
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.tcard{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:12px 13px;cursor:pointer;user-select:none;transition:all .2s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden;}
+.tcard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(99,179,237,.06),transparent);opacity:0;transition:opacity .2s;}
+.tcard:hover{border-color:rgba(99,179,237,.3);transform:translateY(-1px);}
+.tcard:hover::before{opacity:1;}
+.tcard.sel{border-color:var(--accent);background:rgba(99,179,237,.08);box-shadow:0 0 0 1px rgba(99,179,237,.15);}
+.tcard.sel::after{content:'✓';position:absolute;top:7px;right:10px;width:16px;height:16px;border-radius:50%;background:var(--accent);color:#000;font-size:9px;font-weight:900;display:grid;place-items:center;}
+.tico{font-size:18px;margin-bottom:6px;display:block;}
+.tname{font-size:12px;font-weight:700;color:var(--text);}
+.tdesc{font-size:10px;color:var(--muted2);margin-top:2px;line-height:1.4;}
+
+/* Analyze btn */
+.abtn{width:100%;padding:15px;border-radius:12px;border:none;background:linear-gradient(135deg,var(--accent),var(--accentg));background-size:200% 200%;animation:gshift 3s ease infinite;color:#fff;font-size:15px;font-weight:800;cursor:pointer;letter-spacing:.4px;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s;box-shadow:0 4px 20px rgba(99,179,237,.18);position:relative;overflow:hidden;}
+.abtn::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent);transition:left .5s;}
+.abtn:hover:not(:disabled)::before{left:100%;}
+.abtn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 12px 40px rgba(99,179,237,.32);}
+.abtn:disabled{opacity:.35;cursor:not-allowed;transform:none;box-shadow:none;animation:none;background:rgba(99,179,237,.2);}
+
+/* Result */
+.rcard{background:rgba(10,13,22,.88);border:1px solid var(--border);border-radius:16px;flex:1;display:flex;flex-direction:column;min-height:280px;overflow:hidden;backdrop-filter:blur(12px);}
+.rhead{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.rbody{padding:18px;flex:1;overflow-y:auto;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+
+.placeholder{height:100%;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);}
+.ph-icon{font-size:36px;opacity:.2;animation:shimmer 2.5s ease-in-out infinite;}
+.ph-text{font-size:12px;text-align:center;line-height:1.8;}
+
+.loader{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:48px 16px;color:var(--muted2);font-size:13px;}
+.ldots{display:flex;gap:8px;}
+.ldots span{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:dotB .9s ease-in-out infinite;}
+.ldots span:nth-child(2){animation-delay:.15s;background:var(--accentg);}
+.ldots span:nth-child(3){animation-delay:.3s;}
+
+.rcontent{font-size:13.5px;line-height:1.8;color:var(--text);}
+.rcontent h3{font-size:12px;font-weight:800;color:var(--accent);margin:18px 0 10px;text-transform:uppercase;letter-spacing:1px;display:flex;align-items:center;gap:8px;}
+.rcontent h3::before{content:'';width:16px;height:2px;background:var(--accent);border-radius:1px;}
+.rcontent h3:first-child{margin-top:0;}
+.rcontent p{margin-bottom:10px;color:#8899aa;}
+.rcontent strong{color:var(--text);font-weight:700;}
+.rcontent ul{list-style:none;padding:0;margin-bottom:10px;}
+.rcontent ul li{padding:5px 0 5px 20px;position:relative;color:#8899aa;font-size:13px;border-bottom:1px solid rgba(255,255,255,.03);}
+.rcontent ul li:last-child{border-bottom:none;}
+.rcontent ul li::before{content:'';position:absolute;left:0;top:13px;width:6px;height:6px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accentg));}
+
+.sbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+.sbadge{padding:5px 14px;border-radius:100px;font-size:11px;font-weight:800;letter-spacing:.8px;font-family:'Space Mono',monospace;text-transform:uppercase;}
+.s-buy{background:rgba(74,222,128,.1);color:var(--green);border:1px solid rgba(74,222,128,.25);}
+.s-sell{background:rgba(248,113,113,.1);color:var(--red);border:1px solid rgba(248,113,113,.25);}
+.s-neutral{background:rgba(251,191,36,.1);color:var(--amber);border:1px solid rgba(251,191,36,.25);}
+.s-info{background:rgba(99,179,237,.08);color:var(--accent);border:1px solid rgba(99,179,237,.2);}
+
+.mtag{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted2);padding:3px 10px;background:rgba(255,255,255,.05);border-radius:100px;border:1px solid var(--border);}
+.cbtn{background:transparent;border:none;color:var(--muted2);cursor:pointer;padding:5px 8px;border-radius:8px;font-size:14px;transition:all .2s;}
+.cbtn:hover{color:var(--accent);background:rgba(99,179,237,.08);}
+.ebox{background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.25);border-radius:10px;padding:16px;font-size:13px;color:var(--red);line-height:1.7;}
+.disc{font-size:10px;color:var(--muted);text-align:center;padding:11px 14px;border-top:1px solid var(--border);line-height:1.7;background:rgba(0,0,0,.2);}
+
+/* Modal */
+.moverlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.75);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:24px;}
+.moverlay.open{display:flex;}
+.modal{background:var(--bg2);border:1px solid var(--border2);border-radius:18px;padding:32px;width:100%;max-width:460px;box-shadow:0 40px 100px rgba(0,0,0,.6);animation:scaleIn .28s cubic-bezier(.34,1.56,.64,1);}
+.mtitle{font-size:18px;font-weight:800;margin-bottom:24px;display:flex;align-items:center;gap:10px;}
+.mbody{display:flex;flex-direction:column;gap:18px;}
+.mfoot{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;}
+.hint{font-size:11px;color:var(--muted2);margin-top:5px;}
+.hint a{color:var(--accent);text-decoration:none;}
+
+/* key strength meter */
+.key-strength{height:3px;border-radius:2px;margin-top:6px;transition:all .3s;background:var(--border);}
+.ks-weak{background:var(--red);width:33%;}
+.ks-ok{background:var(--amber);width:66%;}
+.ks-good{background:var(--green);width:100%;}
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+<canvas id="bg-canvas" aria-hidden="true"></canvas>
+
+<!-- ════ BOOT SCREEN ════ -->
+<div id="boot-screen" role="status" aria-label="กำลังโหลด">
+  <div class="boot-inner">
+    <div class="boot-logo">📊</div>
+    <div class="spinner" style="width:28px;height:28px;border-width:3px;"></div>
+    <div class="boot-text">กำลังโหลด...</div>
+  </div>
+</div>
+
+<!-- ════ AUTH ════ -->
+<div id="auth-screen" role="main">
+  <div class="o1"></div><div class="o2"></div><div class="o3"></div>
+
+  <div class="auth-wrap rel">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="auth-icon" aria-hidden="true">📊</div>
+        <div>
+          <h1>AI <span>Market</span></h1>
+          <p>ระบบวิเคราะห์ตลาดด้วย AI</p>
+        </div>
+      </div>
+
+      <div class="auth-tabs" role="tablist">
+        <button class="auth-tab active" role="tab" aria-selected="true" onclick="switchTab('login')">เข้าสู่ระบบ</button>
+        <button class="auth-tab" role="tab" aria-selected="false" onclick="switchTab('register')">สมัครสมาชิก</button>
+      </div>
+
+      <div class="auth-form">
+        <button class="btn-google" id="google-btn" onclick="loginGoogle()">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          ดำเนินการต่อด้วย Google
+        </button>
+
+        <div class="divider">หรือ</div>
+
+        <div class="field au d1">
+          <label for="auth-email">อีเมล</label>
+          <input type="email" id="auth-email" class="inp" placeholder="you@example.com"
+            autocomplete="email" inputmode="email">
+        </div>
+        <div class="field au d2" id="name-field" style="display:none;">
+          <label for="auth-name">ชื่อที่แสดง</label>
+          <input type="text" id="auth-name" class="inp" placeholder="ชื่อของคุณ"
+            autocomplete="name">
+        </div>
+        <div class="field au d3">
+          <label for="auth-pw">รหัสผ่าน</label>
+          <div class="pw-wrap">
+            <input type="password" id="auth-pw" class="inp" placeholder="อย่างน้อย 8 ตัวอักษร"
+              autocomplete="current-password"
+              onkeydown="if(event.key==='Enter')submitAuth()">
+            <button type="button" class="pw-toggle" onclick="togglePw('auth-pw',this)" aria-label="แสดง/ซ่อนรหัสผ่าน">👁</button>
+          </div>
+        </div>
+        <button class="btn btn-p au d4" id="auth-btn" onclick="submitAuth()" style="width:100%;padding:14px;font-size:15px;">
+          เข้าสู่ระบบ
+        </button>
+      </div>
+
+      <div class="auth-footer">
+        เข้าสู่ระบบหมายถึงคุณใช้ Gemini API Key ของตัวเองในการวิเคราะห์<br>
+        <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">รับ Gemini Key ฟรี →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════ APP ════ -->
+<div id="app-screen">
+<div class="app rel">
+
+  <header>
+    <div class="hlogo">
+      <div class="hlogo-icon" aria-hidden="true">📊</div>
+      <h1>AI <span>Market</span> Analysis</h1>
+    </div>
+    <div class="hright">
+      <span class="badge b-amber" id="key-badge" aria-live="polite">⚠ ยังไม่มี Key</span>
+      <div class="user-chip">
+        <div class="user-av" id="user-av" aria-hidden="true">?</div>
+        <span class="user-nm" id="user-nm">—</span>
+      </div>
+      <button class="btn btn-g" style="font-size:12px;padding:8px 14px;" onclick="openSettings()" aria-label="ตั้งค่า">⚙ ตั้งค่า</button>
+      <button class="btn btn-d" style="font-size:12px;padding:8px 14px;" onclick="confirmLogout()">ออก</button>
+    </div>
+  </header>
+
+  <div id="key-banner" class="key-banner" style="display:none;" role="alert">
+    <span>⚠️ กรุณาบันทึก Gemini API Key ของคุณก่อนใช้งาน</span>
+    <button class="btn btn-o" style="font-size:12px;padding:7px 16px;" onclick="openSettings()">ตั้งค่า API Key →</button>
+  </div>
+
+  <div class="toolbar">
+    <div class="sym-pill" aria-label="สัญลักษณ์ปัจจุบัน">
+      <div class="live-dot" aria-hidden="true"></div>
+      <span class="sym-label">Symbol</span>
+      <span class="sym-val" id="sym-val">OANDA:XAUUSD</span>
+      <div class="sym-sep" aria-hidden="true"></div>
+      <span class="sym-hint">เปลี่ยนได้ใน Chart</span>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <label for="gemini-model" style="font-size:11px;color:var(--muted2);font-weight:600;">โมเดล</label>
+      <select class="model-sel" id="gemini-model" aria-label="เลือกโมเดล Gemini">
+        <optgroup label="✅ Gemini 2.5">
+          <option value="gemini-2.5-pro-preview-05-06">Gemini 2.5 Pro 🧠</option>
+          <option value="gemini-2.5-flash-preview-04-17" selected>Gemini 2.5 Flash ⚡</option>
+          <option value="gemini-2.5-flash-lite-preview-06-17">Gemini 2.5 Lite 🚀</option>
+        </optgroup>
+        <optgroup label="Gemini 2.0">
+          <option value="gemini-2.0-flash">Gemini 2.0 Flash</option>
+          <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite</option>
+        </optgroup>
+        <optgroup label="Gemini 1.5">
+          <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+          <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+        </optgroup>
+      </select>
+    </div>
+  </div>
+
+  <div class="main-grid">
+
+    <!-- Chart -->
+    <div class="chart-card" style="position:relative;">
+      <iframe id="tv-chart"
+        src="https://www.tradingview.com/widgetembed/?frameElementId=tv-chart&symbol=OANDA%3AXAUUSD&interval=D&symboledit=1&saveimage=1&toolbarbg=05070d&studies=RSI%40tv-basicstudies%1FMACD%40tv-basicstudies&theme=dark&style=1&timezone=Asia%2FBangkok&withdateranges=1&hideideas=1&locale=th_TH&utm_source=&utm_medium=widget_new&utm_campaign=chart&utm_term=OANDA%3AXAUUSD"
+        style="width:100%;height:100%;border:none;display:block;"
+        allowtransparency="true"
+        allowfullscreen
+        scrolling="no"
+        title="TradingView Chart">
+      </iframe>
+    </div>
+
+    <!-- Right panel -->
+    <div class="rpanel">
+      <div class="atypes">
+        <div class="plabel">ประเภทการวิเคราะห์</div>
+        <div class="tgrid" role="group" aria-label="เลือกประเภทการวิเคราะห์">
+          <div class="tcard sel au d1" onclick="toggleType(this,'technical')" role="checkbox" aria-checked="true" tabindex="0" onkeydown="if(event.key===' '||event.key==='Enter'){this.click();event.preventDefault();}">
+            <span class="tico" aria-hidden="true">📐</span><div class="tname">Technical</div>
+            <div class="tdesc">Trend, RSI, MACD, แนวรับ/ต้าน</div>
+          </div>
+          <div class="tcard au d2" onclick="toggleType(this,'fundamental')" role="checkbox" aria-checked="false" tabindex="0" onkeydown="if(event.key===' '||event.key==='Enter'){this.click();event.preventDefault();}">
+            <span class="tico" aria-hidden="true">📋</span><div class="tname">Fundamental</div>
+            <div class="tdesc">มูลค่า, ปัจจัยพื้นฐาน, มหภาค</div>
+          </div>
+          <div class="tcard au d3" onclick="toggleType(this,'sentiment')" role="checkbox" aria-checked="false" tabindex="0" onkeydown="if(event.key===' '||event.key==='Enter'){this.click();event.preventDefault();}">
+            <span class="tico" aria-hidden="true">🧠</span><div class="tname">Sentiment</div>
+            <div class="tdesc">ความเชื่อมั่น, ข่าว, กระแส</div>
+          </div>
+          <div class="tcard au d4" onclick="toggleType(this,'risk')" role="checkbox" aria-checked="false" tabindex="0" onkeydown="if(event.key===' '||event.key==='Enter'){this.click();event.preventDefault();}">
+            <span class="tico" aria-hidden="true">⚠️</span><div class="tname">Risk</div>
+            <div class="tdesc">ความเสี่ยง, Vol, Stop Loss</div>
+          </div>
+          <div class="tcard au d5" onclick="toggleType(this,'prediction')" role="checkbox" aria-checked="false" tabindex="0" onkeydown="if(event.key===' '||event.key==='Enter'){this.click();event.preventDefault();}">
+            <span class="tico" aria-hidden="true">🔮</span><div class="tname">Price Outlook</div>
+            <div class="tdesc">เป้าหมายราคา, Bull/Bear</div>
+          </div>
+          <div class="tcard au d6" onclick="toggleType(this,'entry')" role="checkbox" aria-checked="false" tabindex="0" onkeydown="if(event.key===' '||event.key==='Enter'){this.click();event.preventDefault();}">
+            <span class="tico" aria-hidden="true">🎯</span><div class="tname">Entry Strategy</div>
+            <div class="tdesc">จุดเข้า, TP/SL, R/R</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="abtn" id="abtn" onclick="runAnalysis()">
+        <span style="font-size:18px;" aria-hidden="true">✦</span> วิเคราะห์ด้วย AI
+      </button>
+
+      <div class="rcard" role="region" aria-label="ผลการวิเคราะห์">
+        <div class="rhead">
+          <span class="plabel" style="margin:0;">ผลการวิเคราะห์</span>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <span class="mtag" id="mtag" style="display:none;" aria-live="polite"></span>
+            <button class="cbtn" onclick="copyResult()" title="คัดลอกผล" aria-label="คัดลอกผลการวิเคราะห์">📋</button>
+          </div>
+        </div>
+        <div class="rbody" id="rbody" aria-live="polite" aria-atomic="true">
+          <div class="placeholder">
+            <div class="ph-icon" aria-hidden="true">✦</div>
+            <div class="ph-text">เลือกประเภทการวิเคราะห์<br>แล้วกด <strong style="color:var(--accent)">วิเคราะห์ด้วย AI</strong></div>
+          </div>
+        </div>
+        <div class="disc" role="note">⚠️ ผลการวิเคราะห์เพื่อประกอบการตัดสินใจเท่านั้น ไม่ใช่คำแนะนำการลงทุน</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- Settings Modal -->
+<div class="moverlay" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title"
+  onclick="if(event.target===this)closeSettings()">
+  <div class="modal">
+    <div class="mtitle" id="settings-title">⚙️ ตั้งค่าบัญชี</div>
+    <div class="mbody">
+      <div class="field">
+        <label for="s-key">Gemini API Key ของคุณ</label>
+        <div class="pw-wrap">
+          <input type="password" id="s-key" class="inp" placeholder="AIza..."
+            autocomplete="off" oninput="checkKeyStrength(this.value)">
+          <button type="button" class="pw-toggle" onclick="togglePw('s-key',this)" aria-label="แสดง/ซ่อน API Key">👁</button>
+        </div>
+        <div class="key-strength" id="key-strength" aria-hidden="true"></div>
+        <div class="hint">รับฟรีได้ที่ <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a> — เก็บใน Supabase ต่อบัญชีของคุณ</div>
+      </div>
+      <div class="field">
+        <label for="s-name">ชื่อที่แสดง</label>
+        <input type="text" id="s-name" class="inp" placeholder="ชื่อของคุณ" autocomplete="name">
+      </div>
+    </div>
+    <div class="mfoot">
+      <button class="btn btn-g" onclick="closeSettings()">ยกเลิก</button>
+      <button class="btn btn-p" id="save-btn" onclick="saveSettings()">💾 บันทึก</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="assertive"></div>
+
+<!-- ════ SCRIPTS ════ -->
+<script>
+/* ── Particle canvas ── */
+(function(){
+  const cv=document.getElementById('bg-canvas'),ctx=cv.getContext('2d');
+  let W,H,ps=[];
+  function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}
+  function init(){
+    rs();
+    ps=Array.from({length:55},()=>({
+      x:Math.random()*W,y:Math.random()*H,
+      vx:(Math.random()-.5)*.16,vy:(Math.random()-.5)*.16,
+      r:Math.random()*1.1+.3,a:Math.random()*.3+.05
+    }));
+  }
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    ps.forEach(p=>{
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0)p.x=W;if(p.x>W)p.x=0;if(p.y<0)p.y=H;if(p.y>H)p.y=0;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`rgba(99,179,237,${p.a})`;ctx.fill();
+    });
+    for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+      const dx=ps[i].x-ps[j].x,dy=ps[i].y-ps[j].y,d=Math.sqrt(dx*dx+dy*dy);
+      if(d<120){
+        ctx.beginPath();ctx.moveTo(ps[i].x,ps[i].y);ctx.lineTo(ps[j].x,ps[j].y);
+        ctx.strokeStyle=`rgba(99,179,237,${.06*(1-d/120)})`;ctx.lineWidth=.5;ctx.stroke();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',rs);
+  init();draw();
+})();
+
+/* ══════════════════════════════════════
+   SUPABASE REST — no external SDK
+   NOTE: SB_ANON is the public anon key (safe to expose).
+   Gemini API key is stored server-side in the profiles table.
+   RLS on the profiles table should restrict rows to auth.uid().
+══════════════════════════════════════ */
+const SB_URL  = 'https://ybwyibdiusualxvdkgez.supabase.co';
+// ⚠️ Replace with your actual JWT anon key from Supabase dashboard > Settings > API
+const SB_ANON = 'sb_publishable_HfG0z4oYsIeRGfzFSBQ3Vg_qbQXtHgB';
+
+async function sbFetch(path, opts={}){
+  const token = getToken();
+  const res = await fetch(SB_URL + path, {
+    ...opts,
+    headers:{
+      'Content-Type':'application/json',
+      'apikey': SB_ANON,
+      'Authorization': `Bearer ${token || SB_ANON}`,
+      ...(opts.headers||{})
+    }
+  });
+  const text = await res.text();
+  let data; try{ data=JSON.parse(text); }catch{ data=text; }
+  return { ok:res.ok, status:res.status, data };
+}
+
+function getToken(){  return sessionStorage.getItem('sb_token')||localStorage.getItem('sb_token')||''; }
+function setToken(t, persist=false){
+  // Use sessionStorage by default for security; persist to localStorage only if user chose "remember me"
+  sessionStorage.setItem('sb_token',t||'');
+  if(persist) localStorage.setItem('sb_token',t||'');
+}
+function clearToken(){ sessionStorage.removeItem('sb_token'); localStorage.removeItem('sb_token'); }
+function getUser(){  try{ return JSON.parse(sessionStorage.getItem('sb_user')||localStorage.getItem('sb_user')||'null'); }catch{return null;} }
+function setUser(u){
+  const s=JSON.stringify(u);
+  sessionStorage.setItem('sb_user',s);
+  localStorage.setItem('sb_user',s);
+}
+function clearUser(){ sessionStorage.removeItem('sb_user'); localStorage.removeItem('sb_user'); }
+
+async function apiSignIn(email,password){
+  return sbFetch('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email,password})});
+}
+async function apiSignUp(email,password,name){
+  return sbFetch('/auth/v1/signup',{method:'POST',body:JSON.stringify({email,password,data:{display_name:name||email.split('@')[0]}})});
+}
+async function apiGetUser(){
+  return sbFetch('/auth/v1/user');
+}
+async function apiSignOut(){
+  await sbFetch('/auth/v1/logout',{method:'POST'}).catch(()=>{});
+  clearToken(); clearUser();
+}
+function apiGoogleOAuth(){
+  const redirect = encodeURIComponent(window.location.href.split('#')[0]);
+  window.location.href = `${SB_URL}/auth/v1/authorize?provider=google&redirect_to=${redirect}`;
+}
+async function handleOAuthCallback(){
+  const hash = window.location.hash;
+  if(!hash || !hash.includes('access_token')) return false;
+  const params = new URLSearchParams(hash.replace(/^#/,''));
+  const at = params.get('access_token');
+  const rt = params.get('refresh_token');
+  if(!at) return false;
+  setToken(at, true);
+  if(rt) localStorage.setItem('sb_refresh', rt);
+  history.replaceState(null,'', window.location.pathname + window.location.search);
+  return true;
+}
+async function getProfile(uid){
+  return sbFetch(`/rest/v1/profiles?id=eq.${encodeURIComponent(uid)}&select=display_name,gemini_key`,{
+    headers:{'Prefer':'return=representation'}
+  });
+}
+async function upsertProfile(uid,name,key){
+  return sbFetch('/rest/v1/profiles',{
+    method:'POST',
+    body:JSON.stringify({id:uid, display_name:name, gemini_key:key}),
+    headers:{'Prefer':'resolution=merge-duplicates,return=representation'}
+  });
+}
+
+/* ══ App state ══ */
+let currentUser   = null;
+let geminiApiKey  = '';
+let currentSymbol = 'OANDA:XAUUSD';
+let selectedTypes = new Set(['technical']);
+let lastResult    = '';
+let isAnalyzing   = false;
+
+/* ══ Boot ══ */
+(async()=>{
+  try{
+    const fromOAuth = await handleOAuthCallback();
+    const token = getToken();
+    if(token){
+      const r = await apiGetUser();
+      if(r.ok && r.data?.id){
+        await onLogin(r.data);
+        hideBoot();
+        return;
+      } else {
+        // Token expired or invalid
+        clearToken(); clearUser();
+      }
+    }
+  } catch(e){
+    console.warn('Boot error:',e);
+    clearToken(); clearUser();
+  }
+  hideBoot();
+  showScreen('auth');
+})();
+
+function hideBoot(){
+  const b=document.getElementById('boot-screen');
+  b.classList.add('fade-out');
+  setTimeout(()=>{ b.style.display='none'; },400);
+}
+
+/* ══ Auth UI ══ */
+let authMode='login';
+
+function switchTab(mode){
+  authMode=mode;
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>{
+    const active=(i===0&&mode==='login')||(i===1&&mode==='register');
+    t.classList.toggle('active',active);
+    t.setAttribute('aria-selected', active ? 'true':'false');
+  });
+  document.getElementById('name-field').style.display=mode==='register'?'flex':'none';
+  document.getElementById('auth-btn').textContent=mode==='login'?'เข้าสู่ระบบ':'สมัครสมาชิก';
+  // Update autocomplete hint
+  document.getElementById('auth-pw').autocomplete=mode==='login'?'current-password':'new-password';
+}
+
+function loginGoogle(){
+  const btn=document.getElementById('google-btn');
+  btn.disabled=true;
+  btn.innerHTML='<div class="spinner" style="width:18px;height:18px;"></div> กำลังนำทาง...';
+  apiGoogleOAuth();
+}
+
+async function submitAuth(){
+  const email=document.getElementById('auth-email').value.trim();
+  const pw   =document.getElementById('auth-pw').value;
+  const name =document.getElementById('auth-name').value.trim();
+  const btn  =document.getElementById('auth-btn');
+
+  if(!email){ showToast('กรุณากรอกอีเมล','error'); document.getElementById('auth-email').focus(); return; }
+  if(!isValidEmail(email)){ showToast('รูปแบบอีเมลไม่ถูกต้อง','error'); return; }
+  if(!pw){ showToast('กรุณากรอกรหัสผ่าน','error'); document.getElementById('auth-pw').focus(); return; }
+  if(authMode==='register'&&pw.length<8){ showToast('รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร','error'); return; }
+
+  btn.disabled=true;
+  btn.innerHTML='<div class="spinner" style="width:18px;height:18px;"></div> กำลังดำเนินการ...';
+
+  try{
+    if(authMode==='login'){
+      const r=await apiSignIn(email,pw);
+      if(r.ok && r.data?.access_token){
+        setToken(r.data.access_token, true);
+        if(r.data.refresh_token) localStorage.setItem('sb_refresh',r.data.refresh_token);
+        const ur=await apiGetUser();
+        if(ur.ok && ur.data?.id){ await onLogin(ur.data); }
+        else { showToast('เกิดข้อผิดพลาด: ไม่สามารถโหลดข้อมูลผู้ใช้','error'); }
+      } else {
+        const msg=r.data?.error_description||r.data?.message||r.data?.msg||'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+        showToast('❌ '+msg,'error');
+      }
+    } else {
+      const r=await apiSignUp(email,pw,name);
+      if(r.ok && !r.data?.error){
+        showToast('✉️ ตรวจสอบอีเมลเพื่อยืนยันบัญชีก่อนเข้าสู่ระบบ','info');
+        switchTab('login');
+      } else {
+        const msg=r.data?.error_description||r.data?.message||r.data?.msg||'สมัครสมาชิกไม่สำเร็จ';
+        showToast('❌ '+msg,'error');
+      }
+    }
+  } catch(e){
+    showToast('❌ เกิดข้อผิดพลาดในการเชื่อมต่อ','error');
+  }
+
+  btn.disabled=false;
+  btn.textContent=authMode==='login'?'เข้าสู่ระบบ':'สมัครสมาชิก';
+}
+
+function isValidEmail(e){ return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e); }
+
+function togglePw(id,btn){
+  const inp=document.getElementById(id);
+  const show=inp.type==='password';
+  inp.type=show?'text':'password';
+  btn.textContent=show?'🙈':'👁';
+}
+
+function confirmLogout(){
+  if(isAnalyzing){ showToast('กรุณารอการวิเคราะห์เสร็จก่อน','info'); return; }
+  logout();
+}
+
+async function logout(){
+  await apiSignOut();
+  currentUser=null; geminiApiKey=''; lastResult=''; selectedTypes=new Set(['technical']);
+  showScreen('auth');
+  // Reset tcard selections
+  document.querySelectorAll('.tcard').forEach(c=>{
+    c.classList.remove('sel');
+    c.setAttribute('aria-checked','false');
+  });
+  document.querySelector('.tcard[onclick*="technical"]').classList.add('sel');
+  document.querySelector('.tcard[onclick*="technical"]').setAttribute('aria-checked','true');
+}
+
+/* ══ Profile ══ */
+async function onLogin(user){
+  currentUser=user;
+  setUser(user);
+  showScreen('app');
+
+  try{
+    const r=await getProfile(user.id);
+    if(r.ok && Array.isArray(r.data) && r.data.length>0){
+      const p=r.data[0];
+      const name=p.display_name||user.email?.split('@')[0]||'User';
+      setDisplayName(name);
+      geminiApiKey=p.gemini_key||'';
+    } else if(r.status===404||!r.data?.length){
+      // First-time user — create profile
+      const name=user.user_metadata?.display_name||user.user_metadata?.full_name||user.email?.split('@')[0]||'User';
+      await upsertProfile(user.id, name, '').catch(()=>{});
+      setDisplayName(name);
+    }
+  } catch(e){
+    // Profile fetch failed silently — not critical
+    const name=user.user_metadata?.display_name||user.email?.split('@')[0]||'User';
+    setDisplayName(name);
+  }
+  updateKeyBadge();
+}
+
+function setDisplayName(name){
+  const safe=name.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.getElementById('user-nm').textContent=name;
+  document.getElementById('user-av').textContent=name.charAt(0).toUpperCase();
+}
+
+function updateKeyBadge(){
+  const b=document.getElementById('key-badge');
+  const ban=document.getElementById('key-banner');
+  if(geminiApiKey){
+    b.className='badge b-green'; b.textContent='✓ API Key พร้อม';
+    ban.style.display='none';
+  } else {
+    b.className='badge b-amber'; b.textContent='⚠ ยังไม่มี Key';
+    ban.style.display='flex';
+  }
+}
+
+/* ══ Settings ══ */
+let settingsPrevFocus=null;
+
+function openSettings(){
+  settingsPrevFocus=document.activeElement;
+  document.getElementById('s-key').value=geminiApiKey;
+  document.getElementById('s-name').value=document.getElementById('user-nm').textContent;
+  checkKeyStrength(geminiApiKey);
+  const modal=document.getElementById('settings-modal');
+  modal.classList.add('open');
+  // Focus first input after animation
+  setTimeout(()=>document.getElementById('s-key').focus(),50);
+  // Trap focus
+  modal.addEventListener('keydown',trapFocus);
+}
+
+function closeSettings(){
+  document.getElementById('settings-modal').classList.remove('open');
+  document.getElementById('settings-modal').removeEventListener('keydown',trapFocus);
+  if(settingsPrevFocus) settingsPrevFocus.focus();
+}
+
+function trapFocus(e){
+  if(e.key!=='Tab'&&e.key!=='Escape') return;
+  if(e.key==='Escape'){ closeSettings(); return; }
+  const modal=document.getElementById('settings-modal');
+  const focusable=modal.querySelectorAll('button,input,[tabindex]:not([tabindex="-1"])');
+  const first=focusable[0], last=focusable[focusable.length-1];
+  if(e.shiftKey){ if(document.activeElement===first){ last.focus(); e.preventDefault(); } }
+  else           { if(document.activeElement===last ){ first.focus();e.preventDefault(); } }
+}
+
+function checkKeyStrength(val){
+  const el=document.getElementById('key-strength');
+  if(!val){ el.className='key-strength'; el.style.width=''; return; }
+  if(val.startsWith('AIza')&&val.length>30){ el.className='key-strength ks-good'; }
+  else if(val.length>15){ el.className='key-strength ks-ok'; }
+  else { el.className='key-strength ks-weak'; }
+}
+
+async function saveSettings(){
+  const key  =document.getElementById('s-key').value.trim();
+  const name =document.getElementById('s-name').value.trim();
+  const btn  =document.getElementById('save-btn');
+
+  if(key && !key.startsWith('AIza')){
+    showToast('รูปแบบ API Key ไม่ถูกต้อง (ควรขึ้นต้นด้วย AIza...)','error');
+    return;
+  }
+
+  btn.disabled=true;
+  btn.innerHTML='<div class="spinner" style="width:16px;height:16px;"></div> บันทึก...';
+
+  try{
+    const displayName=name||currentUser.email?.split('@')[0]||'User';
+    const r=await upsertProfile(currentUser.id, displayName, key);
+    if(!r.ok){
+      showToast('บันทึกไม่สำเร็จ: '+(r.data?.message||'HTTP '+r.status),'error');
+    } else {
+      geminiApiKey=key;
+      setDisplayName(displayName);
+      updateKeyBadge();
+      closeSettings();
+      showToast('✓ บันทึกเรียบร้อยแล้ว','success');
+    }
+  } catch(e){
+    showToast('เกิดข้อผิดพลาดในการเชื่อมต่อ','error');
+  }
+
+  btn.disabled=false;
+  btn.innerHTML='💾 บันทึก';
+}
+
+/* ══ Screen switch ══ */
+function showScreen(n){
+  const auth=document.getElementById('auth-screen');
+  const app=document.getElementById('app-screen');
+  auth.style.display=n==='auth'?'flex':'none';
+  app.style.display=n==='app'?'block':'none';
+  if(n==='auth'){
+    setTimeout(()=>{
+      const emailEl=document.getElementById('auth-email');
+      if(emailEl) emailEl.focus();
+    },100);
+  }
+}
+
+/* ══ Symbol sync — TradingView postMessage ══ */
+window.addEventListener('message',function(e){
+  // Basic origin sanity check — TradingView uses *.tradingview.com
+  if(e.origin && !e.origin.includes('tradingview.com') && e.origin !== window.location.origin) return;
+  try{
+    const msg=typeof e.data==='string'?JSON.parse(e.data):e.data;
+    if(!msg||typeof msg!=='object') return;
+    let sym=null;
+    // Multiple event formats TradingView sends
+    if(msg.name==='tv-widget-symbol-changed'&&msg.data?.symbol)    sym=msg.data.symbol;
+    else if(msg.type==='symbolChange'&&typeof msg.data==='string') sym=msg.data;
+    else if(msg.name==='quoteUpdate'&&msg.data?.n)                 sym=msg.data.n;
+    else if(msg.chart?.symbol)                                     sym=msg.chart.symbol;
+    else if(typeof msg.symbol==='string'&&msg.symbol.includes(':')) sym=msg.symbol;
+    // Validate it looks like a valid symbol (contains ':' or is uppercase tickers)
+    if(sym && (sym.includes(':') || /^[A-Z0-9]+$/.test(sym)) && sym!==currentSymbol){
+      currentSymbol=sym;
+      const el=document.getElementById('sym-val');
+      el.style.animation='none';
+      el.textContent=sym;
+      void el.offsetWidth; // reflow
+      el.style.animation='slideR .3s ease';
+    }
+  }catch(_){}
+},false);
+
+/* ══ Type toggle ══ */
+function toggleType(el,type){
+  if(selectedTypes.has(type)){
+    if(selectedTypes.size===1){ showToast('ต้องเลือกอย่างน้อย 1 ประเภท','info'); return; }
+    selectedTypes.delete(type);
+    el.classList.remove('sel');
+    el.setAttribute('aria-checked','false');
+  } else {
+    selectedTypes.add(type);
+    el.classList.add('sel');
+    el.setAttribute('aria-checked','true');
+  }
+}
+
+/* ══ Prompts ══ */
+const typePrompts={
+  technical:`## วิเคราะห์ทางเทคนิค
+- แนวโน้มหลัก (Uptrend/Downtrend/Sideways)
+- แนวรับ (Support) และแนวต้าน (Resistance) ที่สำคัญ
+- สัญญาณ RSI: overbought/oversold/divergence?
+- สัญญาณ MACD: bullish/bearish crossover? momentum?
+- ปริมาณการซื้อขาย (Volume) ยืนยันแนวโน้มหรือไม่?
+- สัญญาณโดยรวม: **STRONG BUY / BUY / NEUTRAL / SELL / STRONG SELL**`,
+  fundamental:`## วิเคราะห์ปัจจัยพื้นฐาน
+- ภาพรวมสินทรัพย์และปัจจัยหลักที่ขับเคลื่อนราคา
+- ปัจจัยมหภาค: นโยบายดอกเบี้ย Fed, เงินเฟ้อ, ค่าเงินดอลลาร์
+- อุปสงค์/อุปทาน: ปัจจุบันและแนวโน้ม
+- ความน่าสนใจเชิงมูลค่าเมื่อเทียบกับ historical ตัวเอง`,
+  sentiment:`## วิเคราะห์ Sentiment ตลาด
+- ความเชื่อมั่นโดยรวม: Bullish / Bearish / Neutral
+- กระแสข่าวและเหตุการณ์ล่าสุดที่กระทบ
+- สถานะนักลงทุนสถาบัน vs รายย่อย
+- ประมาณการ Fear & Greed Index และ COT positioning`,
+  risk:`## วิเคราะห์ความเสี่ยง
+- ระดับความเสี่ยงโดยรวม: ต่ำ / ปานกลาง / สูง / สูงมาก
+- Volatility: ค่าจริง vs ประวัติศาสตร์
+- ความเสี่ยงหลักที่ควรระวัง (Tail risks)
+- แนะนำระดับ Stop Loss และ Max Drawdown ที่ยอมรับได้`,
+  prediction:`## คาดการณ์ราคา
+- เป้าหมายราคา 1 สัปดาห์ (Base case)
+- เป้าหมายราคา 1 เดือน (Base case)
+- Bull Case: เงื่อนไขและเป้าหมาย
+- Bear Case: เงื่อนไขและเป้าหมาย
+- ปัจจัย Catalyst ที่อาจพลิกทิศทาง`,
+  entry:`## กลยุทธ์การเข้าซื้อ/ขาย
+- จุดเข้าที่เหมาะสม: Entry Zone (ราคา)
+- Take Profit 1 (TP1) และ Take Profit 2 (TP2)
+- Stop Loss: ระดับที่ควรตั้ง
+- Risk/Reward Ratio
+- เงื่อนไขที่ควรรอก่อนเข้า (Trigger conditions)`
+};
+
+/* ══ Gemini API ══ */
+// Models released as of 2025; Gemini 3.x is not yet available via public API
+const GEMINI_ENDPOINT='https://generativelanguage.googleapis.com/v1beta/models';
+
+async function callGemini(model, prompt){
+  const useThinking = model.includes('2.5');
+  const body={
+    contents:[{parts:[{text:prompt}]}],
+    generationConfig:{
+      temperature:0.65,
+      maxOutputTokens:2048,
+      ...(useThinking ? {thinkingConfig:{thinkingBudget:1024}} : {})
+    }
+  };
+  const url=`${GEMINI_ENDPOINT}/${encodeURIComponent(model)}:generateContent?key=${geminiApiKey}`;
+  const res=await fetch(url,{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(body),
+    signal:AbortSignal.timeout(60000) // 60s timeout
+  });
+  if(!res.ok){
+    const e=await res.json().catch(()=>({}));
+    const code=e?.error?.code||res.status;
+    const msg=e?.error?.message||`HTTP ${res.status}`;
+    // Friendly error messages
+    if(code===400) throw new Error('API Key ไม่ถูกต้องหรือ request มีปัญหา: '+msg);
+    if(code===403) throw new Error('API Key ไม่มีสิทธิ์ใช้โมเดลนี้ ลองเลือกโมเดลอื่น');
+    if(code===404) throw new Error('ไม่พบโมเดลนี้ กรุณาเลือกโมเดลอื่น');
+    if(code===429) throw new Error('เกิน Rate Limit — กรุณารอสักครู่แล้วลองใหม่');
+    if(code===500||code===503) throw new Error('Gemini API มีปัญหาชั่วคราว กรุณาลองใหม่');
+    throw new Error(msg);
+  }
+  return res.json();
+}
+
+/* ══ Run analysis ══ */
+async function runAnalysis(){
+  if(isAnalyzing) return;
+  if(!geminiApiKey){ openSettings(); showToast('กรุณาบันทึก Gemini API Key ก่อน','error'); return; }
+  if(!selectedTypes.size){ showToast('กรุณาเลือกประเภทการวิเคราะห์','error'); return; }
+
+  const model=document.getElementById('gemini-model').value;
+  const btn=document.getElementById('abtn');
+  isAnalyzing=true;
+  btn.disabled=true;
+  btn.innerHTML='<div class="spinner"></div> กำลังวิเคราะห์...';
+  showLoader();
+
+  const prompts=[...selectedTypes].map(t=>typePrompts[t]).join('\n\n---\n\n');
+  const date=new Date().toLocaleDateString('th-TH',{year:'numeric',month:'long',day:'numeric',weekday:'long'});
+  const typeNames=[...selectedTypes].map(t=>({
+    technical:'Technical',fundamental:'Fundamental',sentiment:'Sentiment',
+    risk:'Risk',prediction:'Price Outlook',entry:'Entry Strategy'
+  }[t])).join(', ');
+
+  const prompt=`คุณคือนักวิเคราะห์การลงทุนระดับสถาบัน ผู้เชี่ยวชาญด้าน ${typeNames}
+
+สินทรัพย์ที่วิเคราะห์: **${currentSymbol}**
+วันที่: ${date}
+โมเดล: ${model}
+
+${prompts}
+
+---
+คำแนะนำการตอบ:
+- ตอบเป็น**ภาษาไทย**ทั้งหมด (ยกเว้นคำศัพท์เทคนิคที่เป็น English)
+- ระบุสัญญาณชัดเจน (**STRONG BUY / BUY / NEUTRAL / SELL / STRONG SELL**) พร้อมเหตุผล
+- ใช้ตัวเลขและระดับราคาที่เป็นรูปธรรม
+- จัดรูปแบบด้วย Markdown headers และ bullet points`;
+
+  try{
+    const data=await callGemini(model, prompt);
+    const parts=data.candidates?.[0]?.content?.parts||[];
+    // Filter out thinking blocks (type='thinking'), keep only text
+    const text=parts.filter(p=>p.text&&!p.thought).map(p=>p.text).join('').trim();
+    if(!text){
+      const finishReason=data.candidates?.[0]?.finishReason;
+      if(finishReason==='SAFETY') throw new Error('เนื้อหาถูกบล็อกโดยตัวกรองความปลอดภัย');
+      if(finishReason==='RECITATION') throw new Error('โมเดลปฏิเสธตอบเพราะเนื้อหาซ้ำแหล่งข้อมูล');
+      throw new Error('ไม่ได้รับผลการวิเคราะห์จาก API (finishReason: '+(finishReason||'unknown')+')');
+    }
+    lastResult=text;
+    showResult(text, model);
+  } catch(err){
+    const msg=err.name==='TimeoutError'?'หมดเวลาการรอ (60 วินาที) กรุณาลองใหม่':err.message;
+    showError(msg);
+  } finally{
+    isAnalyzing=false;
+    btn.disabled=false;
+    btn.innerHTML='<span style="font-size:18px;">✦</span> วิเคราะห์ด้วย AI';
+  }
+}
+
+/* ══ Render ══ */
+function showLoader(){
+  document.getElementById('rbody').innerHTML=
+    `<div class="loader">
+      <div class="ldots"><span></span><span></span><span></span></div>
+      <span>AI กำลังประมวลผล...</span>
+    </div>`;
+}
+
+function showError(msg){
+  // Sanitize message to prevent XSS
+  const safe=msg.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  document.getElementById('rbody').innerHTML=`<div class="ebox">❌ ${safe}</div>`;
+  document.getElementById('mtag').style.display='none';
+}
+
+function showResult(text, model){
+  const up=text.toUpperCase();
+  const sigs=[];
+  if(up.includes('STRONG BUY'))  sigs.push('<span class="sbadge s-buy">⬆⬆ STRONG BUY</span>');
+  else if(up.includes('BUY'))    sigs.push('<span class="sbadge s-buy">⬆ BUY</span>');
+  if(up.includes('STRONG SELL')) sigs.push('<span class="sbadge s-sell">⬇⬇ STRONG SELL</span>');
+  else if(up.includes('SELL'))   sigs.push('<span class="sbadge s-sell">⬇ SELL</span>');
+  if(up.includes('NEUTRAL')||up.includes('SIDEWAYS')||up.includes('HOLD'))
+    sigs.push('<span class="sbadge s-neutral">↔ NEUTRAL</span>');
+  if(!sigs.length) sigs.push(`<span class="sbadge s-info">${escHtml(currentSymbol.split(':').pop())}</span>`);
+
+  // Convert Markdown to HTML — simple but safe (no innerHTML from raw user text)
+  let html=escHtml(text)
+    .replace(/^#{1,3} (.+)$/gm,'<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>')
+    .replace(/^[-•] (.+)$/gm,'<li>$1</li>')
+    .replace(/(<li>[\s\S]*?<\/li>\n?)+/g,m=>`<ul>${m}</ul>`)
+    .replace(/^---$/gm,'<hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">')
+    .replace(/\n{2,}/g,'</p><p>')
+    .trim();
+  if(!html.startsWith('<')) html='<p>'+html+'</p>';
+
+  document.getElementById('rbody').innerHTML=
+    `<div class="sbar" style="animation:fadeUp .3s ease;">${sigs.join('')}</div>
+     <div class="rcontent" style="animation:fadeUp .4s .1s ease both;">${html}</div>`;
+  const t=document.getElementById('mtag');
+  t.textContent=model;
+  t.style.display='inline';
+}
+
+function escHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+           .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+function copyResult(){
+  if(!lastResult){ showToast('ยังไม่มีผลการวิเคราะห์','info'); return; }
+  const b=document.querySelector('.cbtn');
+  if(navigator.clipboard && window.isSecureContext){
+    navigator.clipboard.writeText(lastResult).then(()=>{
+      b.textContent='✓'; setTimeout(()=>b.textContent='📋',1500);
+      showToast('✓ คัดลอกแล้ว','success');
+    }).catch(()=>{
+      fallbackCopy(lastResult); b.textContent='✓'; setTimeout(()=>b.textContent='📋',1500);
+    });
+  } else {
+    fallbackCopy(lastResult); b.textContent='✓'; setTimeout(()=>b.textContent='📋',1500);
+  }
+}
+
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text; ta.style.cssText='position:fixed;left:-9999px;top:-9999px;';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); } catch(_){}
+  document.body.removeChild(ta);
+}
+
+/* ══ Toast ══ */
+let toastTimer;
+function showToast(msg,type='success'){
+  const el=document.getElementById('toast');
+  const safe=msg.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  el.innerHTML=safe;
+  el.className=`toast show ${type}`;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
